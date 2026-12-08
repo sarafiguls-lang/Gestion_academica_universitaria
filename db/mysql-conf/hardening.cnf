@@ -1,0 +1,5 @@
+[mysqld]
+local_infile = 0
+skip_name_resolve = ON
+secure_file_priv = /var/lib/mysql-files/
+default_password_lifetime = 365
