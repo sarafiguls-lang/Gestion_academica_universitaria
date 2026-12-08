@@ -1,0 +1,12 @@
+DROP DATABASE IF EXISTS test;
+DROP USER IF EXISTS ''@'localhost';
+DROP USER IF EXISTS ''@'172.18.0.1';
+DROP USER IF EXISTS ''@'%';
+INSTALL COMPONENT 'file://component_validate_password';
+SET PERSIST validate_password.policy = 'STRONG';
+SET PERSIST validate_password.length = 14;
+SET PERSIST validate_password.mixed_case_count = 1;
+SET PERSIST validate_password.number_count = 1;
+SET PERSIST validate_password.special_char_count = 1;
+SET PERSIST validate_password.check_user_name = ON;
+FLUSH PRIVILEGES;

@@ -1,0 +1,14 @@
+USE gestion_academica;
+SELECT * FROM vista_estudiantes_publico LIMIT 5;
+SELECT * FROM vista_mis_calificaciones;
+SELECT * FROM ESTUDIANTE LIMIT 5;
+UPDATE CALIFICACION SET nota = 10.00 WHERE idnota = 1;
+SELECT * FROM vista_profesores_info LIMIT 5;
+SELECT * FROM vista_clases_profesor;
+UPDATE ACTIVO SET estado = 'Baja' WHERE idactivo = 1;
+UPDATE CALIFICACION SET nota = 9.50 WHERE idnota = 1;
+SELECT * FROM vista_estudiantes_publico LIMIT 5;
+START TRANSACTION;
+UPDATE ACTIVO SET estado = 'Activo' WHERE idactivo = 1;
+ROLLBACK;
+UPDATE CALIFICACION SET nota = 8.00 WHERE idnota = 1;
