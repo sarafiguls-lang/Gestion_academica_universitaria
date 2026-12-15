@@ -44,9 +44,8 @@ def requiere_rol(*roles):
 
 @app.errorhandler(mysql.connector.Error)
 def error_bd(error):
-    # El detalle va al log; el usuario solo ve un mensaje genérico
-    logging.error("Error de base de datos", exc_info=error)
-    return render_template("error.html"), 500
+    # VULNERABLE: muestra el error interno de MySQL
+    return f"<h2>Error MySQL</h2><pre>{error}</pre>", 500
 
 
 @app.route("/")
@@ -95,9 +94,9 @@ def notas():
 @requiere_rol("profesor")
 def profesor():
     if request.method == "POST":
-        idnota = consultas.leer_entero(request.form["idnota"])
+        idnota = request.form["idnota"].strip()  # VULNERABLE: sin validar
         nota = consultas.leer_nota(request.form["nota"])
-        if idnota is None or nota is None:
+        if not idnota or nota is None:
             flash("El ID debe ser un número y la nota estar entre 0 y 10.")
         elif ejecutar(consultas.modificar_nota, session["id_referencia"], idnota, nota):
             flash("Nota actualizada.")
@@ -126,10 +125,7 @@ def secretaria():
     apellido = request.args.get("apellido", "").strip()
     filas = None
     if apellido:
-        if consultas.validar_apellido(apellido):
-            filas = ejecutar(consultas.buscar_estudiantes, apellido)
-        else:
-            flash("Apellido no válido: solo se permiten letras y espacios.")
+        filas = ejecutar(consultas.buscar_estudiantes, apellido)  # VULNERABLE: sin validar
     return render_template(
         "secretaria.html", apellido=apellido, filas=filas, estados=consultas.ESTADOS_VALIDOS
     )

@@ -26,7 +26,7 @@ def leer_nota(texto):
     return round(nota, 2) if 0 <= nota <= 10 else None
 
 
-def consultar(conexion, sql, parametros):
+def consultar(conexion, sql, parametros=None):
     cursor = conexion.cursor()
     cursor.execute(sql, parametros)
     filas = cursor.fetchall()
@@ -34,7 +34,7 @@ def consultar(conexion, sql, parametros):
     return filas
 
 
-def modificar(conexion, sql, parametros):
+def modificar(conexion, sql, parametros=None):
     cursor = conexion.cursor()
     cursor.execute(sql, parametros)
     conexion.commit()
@@ -44,13 +44,11 @@ def modificar(conexion, sql, parametros):
 
 
 def login(conexion, usuario, password):
-    if not validar_usuario(usuario):
-        return None
+    # VULNERABLE: el texto del usuario va dentro del SQL
     filas = consultar(
         conexion,
         "SELECT idusuario, password_hash, rol, id_referencia "
-        "FROM USUARIO_APP WHERE username = %s",
-        (usuario,),
+        f"FROM USUARIO_APP WHERE username = '{usuario}'",
     )
     if filas and bcrypt.checkpw(password.encode(), filas[0][1].encode()):
         idusuario, _, rol, id_referencia = filas[0]
@@ -82,13 +80,12 @@ def notas_profesor(conexion, idprofesor):
 
 
 def modificar_nota(conexion, idprofesor, idnota, nota):
-    # Solo notas de asignaturas que imparte el profesor
+    # VULNERABLE: idnota sin validar y concatenado
     return modificar(
         conexion,
-        "UPDATE CALIFICACION SET nota = %s "
-        "WHERE idnota = %s "
-        "AND idasignatura IN (SELECT idasignatura FROM CLASE WHERE idprofesor = %s)",
-        (nota, idnota, idprofesor),
+        f"UPDATE CALIFICACION SET nota = {nota} "
+        f"WHERE idasignatura IN (SELECT idasignatura FROM CLASE WHERE idprofesor = {idprofesor}) "
+        f"AND idnota = {idnota}",
     )
 
 
@@ -96,8 +93,7 @@ def buscar_estudiantes(conexion, apellido):
     return consultar(
         conexion,
         "SELECT idalumno, nombre, apellido, fechaalta FROM ESTUDIANTE "
-        "WHERE apellido LIKE %s",
-        ("%" + apellido + "%",),
+        f"WHERE apellido LIKE '%{apellido}%'",  # VULNERABLE
     )
 
 
