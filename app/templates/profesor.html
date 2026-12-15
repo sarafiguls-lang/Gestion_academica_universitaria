@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import icono, nota %}
+{% block titulo_corto %}Calificaciones{% endblock %}
+{% block titulo %}Calificaciones{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+  <h2>{{ icono("editar") }} Modificar una nota</h2>
+  <form method="post" class="form-linea">
+    <input name="idnota" placeholder="ID nota" required>
+    <input name="nota" placeholder="Nueva nota (0-10)" required>
+    <button class="boton">Guardar</button>
+  </form>
+</section>
+<section class="tarjeta">
+  <h2>{{ icono("libro") }} Notas de mis asignaturas</h2>
+  {% if filas %}
+  <div class="tabla"><table>
+    <thead><tr><th>ID nota</th><th>Nombre</th><th>Apellido</th><th>Asignatura</th><th>Nota</th></tr></thead>
+    <tbody>{% for f in filas %}<tr><td>{{ f[0] }}</td><td>{{ f[1] }}</td><td>{{ f[2] }}</td><td>{{ f[3] }}</td><td>{{ nota(f[4]) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="vacio">No hay notas en tus asignaturas.</p>{% endif %}
+</section>
+{% endblock %}

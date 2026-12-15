@@ -1,0 +1,19 @@
+{% macro icono(nombre) -%}
+<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if nombre == "birrete" %}<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>
+{%- elif nombre == "inicio" %}<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>
+{%- elif nombre == "libro" %}<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>
+{%- elif nombre == "editar" %}<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>
+{%- elif nombre == "personas" %}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.8.8 3 2.6 3.5 5.3"/>
+{%- elif nombre == "llave" %}<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/>
+{%- elif nombre == "salir" %}<path d="M15 4h4v16h-4"/><path d="M10 16l4-4-4-4"/><path d="M14 12H3"/>
+{%- elif nombre == "usuario" %}<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>
+{%- elif nombre == "candado" %}<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+{%- elif nombre == "buscar" %}<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+{%- endif %}
+</svg>
+{%- endmacro %}
+
+{% macro nota(valor) -%}
+<span class="nota {{ 'aprobado' if valor >= 5 else 'suspenso' }}">{{ valor }}</span>
+{%- endmacro %}

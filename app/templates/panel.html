@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros.html" import icono %}
+{% block titulo %}Hola, {{ session.usuario }} 👋{% endblock %}
+{% block contenido %}
+<h2 class="seccion">Área personal</h2>
+<div class="rejilla">
+  {% if session.rol == "estudiante" %}
+  <a class="curso color-1" href="{{ url_for('notas') }}">
+    <div class="curso-cabecera">{{ icono("libro") }}</div>
+    <div class="curso-cuerpo"><h3>Mis notas</h3><p>Consulta tus calificaciones de todas las asignaturas.</p><span class="boton">Entrar</span></div>
+  </a>
+  {% endif %}
+  {% if session.rol == "profesor" %}
+  <a class="curso color-2" href="{{ url_for('profesor') }}">
+    <div class="curso-cabecera">{{ icono("editar") }}</div>
+    <div class="curso-cuerpo"><h3>Calificaciones</h3><p>Consulta y modifica las notas de tus asignaturas.</p><span class="boton">Entrar</span></div>
+  </a>
+  {% endif %}
+  {% if session.rol == "administrativo" %}
+  <a class="curso color-3" href="{{ url_for('secretaria') }}">
+    <div class="curso-cabecera">{{ icono("personas") }}</div>
+    <div class="curso-cuerpo"><h3>Estudiantes</h3><p>Busca estudiantes y gestiona el estado de las matrículas.</p><span class="boton">Entrar</span></div>
+  </a>
+  {% endif %}
+  <a class="curso color-4" href="{{ url_for('password') }}">
+    <div class="curso-cabecera">{{ icono("llave") }}</div>
+    <div class="curso-cuerpo"><h3>Contraseña</h3><p>Cambia la contraseña de tu cuenta.</p><span class="boton">Entrar</span></div>
+  </a>
+</div>
+{% endblock %}

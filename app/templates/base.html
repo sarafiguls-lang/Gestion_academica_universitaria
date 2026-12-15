@@ -1,0 +1,49 @@
+{% from "macros.html" import icono %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Virtual · Gestión académica</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+{% block pagina %}
+  {% macro enlace(destino, texto, nombre_icono) %}
+  <a href="{{ url_for(destino) }}" class="menu-enlace {{ 'activo' if request.endpoint == destino }}">{{ icono(nombre_icono) }}<span>{{ texto }}</span></a>
+  {% endmacro %}
+  <header class="navbar">
+    <a class="marca" href="{{ url_for('inicio') }}">
+      <span class="marca-logo">{{ icono("birrete") }}</span>
+      <span>Campus Virtual<small>Gestión académica</small></span>
+    </a>
+    <nav class="menu">
+      {{ enlace('panel', 'Inicio', 'inicio') }}
+      {% if session.rol == "estudiante" %}{{ enlace('notas', 'Mis notas', 'libro') }}{% endif %}
+      {% if session.rol == "profesor" %}{{ enlace('profesor', 'Calificaciones', 'editar') }}{% endif %}
+      {% if session.rol == "administrativo" %}{{ enlace('secretaria', 'Estudiantes', 'personas') }}{% endif %}
+      {{ enlace('password', 'Contraseña', 'llave') }}
+    </nav>
+    <div class="usuario">
+      <span class="avatar">{{ session.usuario[:2] | upper }}</span>
+      <span class="usuario-datos">{{ session.usuario }}<small>{{ session.rol | capitalize }}</small></span>
+      <a class="boton boton-claro" href="{{ url_for('logout') }}" title="Salir">{{ icono("salir") }}</a>
+    </div>
+  </header>
+
+  <section class="banner">
+    <div class="contenedor">
+      <p class="migas"><a href="{{ url_for('panel') }}">Inicio</a>{% if request.endpoint != 'panel' %} / {% block titulo_corto %}{% endblock %}{% endif %}</p>
+      <h1>{% block titulo %}{% endblock %}</h1>
+    </div>
+  </section>
+
+  <main class="contenedor">
+    {% for mensaje in get_flashed_messages() %}<p class="aviso">{{ mensaje }}</p>{% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">Proyecto SBD 2026-27 · Gestión académica universitaria</footer>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import icono %}
+{% block pagina %}
+<div class="fondo-login">
+  <section class="tarjeta-login">
+    <span class="login-logo">{{ icono("birrete") }}</span>
+    <h1>Campus Virtual</h1>
+    <p class="subtitulo">Gestión académica universitaria</p>
+    {% for mensaje in get_flashed_messages() %}<p class="aviso">{{ mensaje }}</p>{% endfor %}
+    <form method="post" class="form-login">
+      <label class="campo">{{ icono("usuario") }}<input name="usuario" placeholder="Usuario" autocomplete="username" required></label>
+      <label class="campo">{{ icono("candado") }}<input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required></label>
+      <button class="boton boton-ancho">Acceder</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

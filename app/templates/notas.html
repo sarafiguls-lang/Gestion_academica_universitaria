@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import nota %}
+{% block titulo_corto %}Mis notas{% endblock %}
+{% block titulo %}Mis notas{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+  {% if filas %}
+  <div class="tabla"><table>
+    <thead><tr><th>Asignatura</th><th>Nota</th><th>Convocatoria</th></tr></thead>
+    <tbody>{% for f in filas %}<tr><td>{{ f[0] }}</td><td>{{ nota(f[1]) }}</td><td>{{ f[2] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="vacio">Todavía no tienes notas.</p>{% endif %}
+</section>
+{% endblock %}
