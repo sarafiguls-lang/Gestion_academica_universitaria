@@ -1,98 +1,70 @@
-Base de Datos Universitaria — gestion_academica
+# Base de Datos Universitaria — gestion_academica
 
-Este proyecto consiste en una base de datos para la gestión académica de una universidad, utilizando MySQL 8, Docker y Python.
+Gestión académica universitaria con MySQL 8 (Docker) y una aplicación web en Python (Flask).
+8 tablas relacionadas y 780 registros ficticios generados con Faker.
 
-La base de datos tiene 8 tablas relacionadas y 780 registros ficticios generados con Python y Faker.
+Requisitos: Docker Desktop, MySQL Workbench y Python 3.11+.
 
-1. Requisitos
+## Puesta en marcha
 
-Docker Desktop
+Todos los comandos se ejecutan en una terminal dentro de la carpeta del proyecto.
 
-MySQL Workbench
+**1. Configuración.** Copiar `.env.example` como `.env` y rellenar `MYSQL_ROOT_PASSWORD`,
+`CLAVE_AES` y `FLASK_SECRET_KEY` (inventar cadenas largas). `APP_DB_PASSWORD` se rellena en el paso 4.
+El `.env` está en `.gitignore` y no se sube a GitHub.
 
-Python 3.11 o superior y Faker (solo si se quieren generar los datos otra vez)
+**2. Arrancar MySQL.**
 
-2. Iniciar la base de datos
-
-Primero, hacer una copia del archivo .env.example, cambiarle el nombre a .env y poner una contraseña de root.
-
-Abrir una terminal dentro de la carpeta del proyecto y ejecutar:
-
+```
 docker compose up -d --build
+```
 
-Esto inicia MySQL dentro de Docker con la configuración segura de db/mysql-conf/hardening.cnf.
+**3. Crear el administrador** (solo la primera vez). Entrar como root dentro del contenedor,
+pegar las 2 líneas de `db/m2/00_admin.sql` y guardar la contraseña aleatoria de `admin_uni`:
 
-3. Crear el administrador (solo la primera vez)
-
-Root solo puede entrar desde dentro del contenedor. Ejecutar:
-
+```
 docker compose exec mysql mysql -uroot -p
+```
 
-Escribir la contraseña de root del .env y pegar las 2 líneas de db/m2/00_admin.sql.
+**4. Cargar los scripts SQL.** Ya vienen dentro del contenedor unidos en `/sql/todo.sql`
+(esquema, datos, M2 y M3). Se cargan con un solo comando; al final muestra la contraseña de
+`app_uni`, que hay que copiar en `APP_DB_PASSWORD` del `.env`:
 
-MySQL muestra una contraseña aleatoria para admin_uni. Guardarla y salir con exit.
+```
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --init-command="SET @clave_aes=\"$CLAVE_AES\"" gestion_academica < /sql/todo.sql'
+```
 
-4. Conectar con MySQL
+Solo se ejecuta **una vez**. Para empezar de cero: `docker compose down -v` y volver al paso 2.
 
-Abrir MySQL Workbench y crear una conexión con estos datos:
+**5. Ejecutar la aplicación.**
 
-Host: 127.0.0.1
+```
+pip install -r requirements.txt
+python app/crear_usuarios.py    # solo la primera vez: crea los usuarios con bcrypt
+python app/main.py
+```
 
-Puerto: 3307
+Abrir **http://127.0.0.1:5000**. Los errores internos se guardan en `app/app.log`.
 
-Usuario: admin_uni
+## Usuarios de prueba
 
-Contraseña: la del paso 3
+| Rol | Usuario | Funcionalidades |
+|-----|---------|-----------------|
+| estudiante | alumno1 | Ver sus notas |
+| profesor | profesor1 | Ver y modificar notas de sus asignaturas |
+| administrativo | secretaria1 | Buscar estudiantes y cambiar el estado de matrículas |
 
-5. Crear las tablas y cargar los datos
+Todos pueden cambiar su contraseña. La contraseña de cada uno es la que se elige al ejecutar
+`crear_usuarios.py` (en la BD solo se guarda el hash bcrypt). Los usuarios y roles de MySQL (M2)
+están en `db/m2/`.
 
-Abrir y ejecutar en MySQL Workbench, en este orden:
+## Ramas
 
-db/schema.sql (crea las 8 tablas)
+- `main` — versión segura (consultas parametrizadas, validación, bcrypt, errores controlados).
+- `vulnerable` — versión vulnerable a inyección SQL, solo para las pruebas de explotación.
 
-db/02_datos_sinteticos.sql (carga los 780 registros)
+## Estructura
 
-6. Bastionado y control de acceso (M2)
-
-Ejecutar en MySQL Workbench como admin_uni, en este orden y cada uno en una pestaña nueva:
-
-db/m2/bastionado_y_politica.sql
-
-db/m2/vistas_seguridad.sql
-
-db/m2/roles_y_rbac.sql
-
-Para probar los permisos, conectarse con cada usuario de prueba y ejecutar su parte de db/m2/pruebas_rbac.sql. No ejecutarlo como admin_uni porque cambiaría datos.
-
-Las capturas de M2 están en db/m2/evidencias
-
-7. Comprobar que funciona
-
-Ejecutar estas consultas en MySQL Workbench:
-
-USE gestion_academica;
-SHOW TABLES;
-SELECT COUNT(*) FROM ESTUDIANTE;
-SELECT COUNT(*) FROM CALIFICACION;
-
-Deberían aparecer 8 tablas, 150 estudiantes y 320 calificaciones
-
-8. Archivos del proyecto
-
-docker-compose.yml — Inicia MySQL con Docker
-
-.env.example — Ejemplo de configuración
-
-db/Dockerfile y db/mysql-conf/hardening.cnf — Configuración segura de MySQL
-
-db/schema.sql — Crea las tablas
-
-db/generar_datos.py — Genera los datos ficticios
-
-db/02_datos_sinteticos.sql — Contiene los registros generados
-
-db/m1 — Transacciones y evidencias de M1
-
-db/m2 — Scripts de bastionado y RBAC, y evidencias de M2
-
-docs — Informes en PDF
+- `db/` — esquema y datos (M0), transacciones (M1), bastionado y RBAC (M2), cifrado y cuenta de la app (M3).
+- `app/` — aplicación web Flask: `main.py` (rutas), `consultas.py` (funciones SQL), `templates/`, `static/`.
+- `docs/` — informes en PDF.
