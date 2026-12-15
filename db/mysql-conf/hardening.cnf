@@ -3,3 +3,6 @@ local_infile = 0
 skip_name_resolve = ON
 secure_file_priv = /var/lib/mysql-files/
 default_password_lifetime = 365
+# M3: cifrado en reposo (InnoDB necesita un keyring para guardar la clave maestra)
+early-plugin-load = keyring_file.so
+keyring_file_data = /var/lib/mysql-keyring/keyring
