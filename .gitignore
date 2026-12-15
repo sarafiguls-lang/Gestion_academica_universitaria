@@ -1,1 +1,4 @@
 .env
+app/app.log
+__pycache__/
+.venv/
