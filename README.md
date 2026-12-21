@@ -9,8 +9,8 @@ Requisitos: Docker Desktop, MySQL Workbench y Python 3.11+.
 
 Todos los comandos se ejecutan en una terminal dentro de la carpeta del proyecto.
 
-**1. Configuración.** Copiar `.env.example` como `.env` y rellenar `MYSQL_ROOT_PASSWORD`,
-`CLAVE_AES` y `FLASK_SECRET_KEY` (inventar cadenas largas). `APP_DB_PASSWORD` se rellena en el paso 4.
+**1. Configuración.** Copiar `.env.example` como `.env` y rellenar `MYSQL_ROOT_PASSWORD`
+y `FLASK_SECRET_KEY` (inventar cadenas largas). `APP_DB_PASSWORD` se rellena en el paso 4.
 El `.env` está en `.gitignore` y no se sube a GitHub.
 
 **2. Arrancar MySQL.**
@@ -31,7 +31,7 @@ docker compose exec mysql mysql -uroot -p
 `app_uni`, que hay que copiar en `APP_DB_PASSWORD` del `.env`:
 
 ```
-docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --init-command="SET @clave_aes=\"$CLAVE_AES\"" gestion_academica < /sql/todo.sql'
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" gestion_academica < /sql/todo.sql'
 ```
 
 Solo se ejecuta **una vez**. Para empezar de cero: `docker compose down -v` y volver al paso 2.
