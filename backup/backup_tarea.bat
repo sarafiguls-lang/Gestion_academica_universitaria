@@ -1,0 +1,1 @@
+"C:\Program Files\Git\usr\bin\bash.exe" -l -c "bash /c/Users/Hp/Documents/ENTI/2n_Curs_2026-27/1r_Semestre/01_Bases_de_Datos/Proyecto/Gestion_academica_universitaria/backup/backup.sh >> /c/Users/Hp/Documents/ENTI/2n_Curs_2026-27/1r_Semestre/01_Bases_de_Datos/Proyecto/backups_cifrados/backup.log 2>&1"
