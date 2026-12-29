@@ -1,4 +1,4 @@
-aUSE master;
+USE master;
 GO
 IF DB_ID(N'gestion_academica') IS NULL
 BEGIN
