@@ -11,9 +11,22 @@ services:
       - mysql_data:/var/lib/mysql
       - mysql_keyring:/var/lib/mysql-keyring
 
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver_m4
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
 volumes:
   mysql_data:
   mysql_keyring:
+  sqlserver_data:
 
 networks:
   default:
